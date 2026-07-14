@@ -4,6 +4,7 @@ import pandas as pd
 
 from ai_content_moderation_system.batch_input import extract_text_rows, infer_text_column
 from ai_content_moderation_system.fairness import run_bias_audit
+from ai_content_moderation_system.llm_judge import get_provider, judge_borderline_text
 from ai_content_moderation_system.review_queue import make_review_item
 from ai_content_moderation_system.text_model import score_text
 
@@ -54,3 +55,18 @@ def test_batch_input_falls_back_to_longest_text_like_column() -> None:
     )
 
     assert infer_text_column(dataframe) == "raw_payload"
+
+
+def test_grok_provider_uses_xai_configuration() -> None:
+    provider = get_provider("grok")
+
+    assert provider.env_var == "XAI_API_KEY"
+    assert provider.base_url == "https://api.x.ai/v1"
+
+
+def test_llm_judge_reports_missing_provider_key(monkeypatch) -> None:
+    monkeypatch.delenv("XAI_API_KEY", raising=False)
+
+    message = judge_borderline_text("hello", {"spam": 0.1}, provider_id="grok")
+
+    assert "XAI_API_KEY is not configured" in message

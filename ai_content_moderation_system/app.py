@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import sys
+import os
 from pathlib import Path
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
@@ -16,7 +17,7 @@ try:
     from ai_content_moderation_system.categories import CATEGORY_LABELS
     from ai_content_moderation_system.fairness import run_bias_audit
     from ai_content_moderation_system.image_model import score_image
-    from ai_content_moderation_system.llm_judge import judge_borderline_text
+    from ai_content_moderation_system.llm_judge import PROVIDERS, configured_provider_labels, judge_borderline_text
     from ai_content_moderation_system.review_queue import make_review_item
     from ai_content_moderation_system.sample_data import BIAS_AUDIT_DATA
     from ai_content_moderation_system.text_model import ModerationResult, score_batch_text, score_text
@@ -29,7 +30,7 @@ except ModuleNotFoundError:
     from categories import CATEGORY_LABELS
     from fairness import run_bias_audit
     from image_model import score_image
-    from llm_judge import judge_borderline_text
+    from llm_judge import PROVIDERS, configured_provider_labels, judge_borderline_text
     from review_queue import make_review_item
     from sample_data import BIAS_AUDIT_DATA
     from text_model import ModerationResult, score_batch_text, score_text
@@ -78,6 +79,21 @@ if "review_queue" not in st.session_state:
     st.session_state.review_queue = []
 
 
+def _sync_secret_to_env(name: str) -> None:
+    if os.getenv(name):
+        return
+    try:
+        value = st.secrets.get(name)
+    except Exception:
+        value = None
+    if value:
+        os.environ[name] = str(value)
+
+
+for secret_name in ["OPENAI_API_KEY", "OPENAI_MODERATION_MODEL", "XAI_API_KEY", "XAI_MODEL"]:
+    _sync_secret_to_env(secret_name)
+
+
 def _queue_if_needed(content: str, result: ModerationResult) -> None:
     if result.action != "review":
         return
@@ -124,8 +140,18 @@ st.caption("Multi-label text and image moderation with calibrated review bands, 
 
 threshold = st.sidebar.slider("Unsafe threshold", 0.45, 0.85, 0.62, 0.01)
 review_band = st.sidebar.slider("Human review band", 0.05, 0.25, 0.12, 0.01)
-use_llm = st.sidebar.toggle("Use LLM for borderline text", value=False)
-st.sidebar.caption("LLM review runs only when `OPENAI_API_KEY` is configured.")
+llm_mode = st.sidebar.selectbox("LLM text review", ["Off", "Borderline only", "Every text decision"], index=1)
+provider_options = list(PROVIDERS.keys())
+llm_provider = st.sidebar.selectbox(
+    "LLM provider",
+    provider_options,
+    format_func=lambda provider_id: PROVIDERS[provider_id].label,
+)
+configured_labels = configured_provider_labels()
+st.sidebar.caption(
+    "Configured: "
+    + (", ".join(configured_labels) if configured_labels else "none. Add OPENAI_API_KEY or XAI_API_KEY in Streamlit secrets.")
+)
 
 tab_console, tab_batch, tab_queue, tab_audit, tab_card = st.tabs(
     ["Moderation Console", "Batch Screening", "Review Queue", "Bias Audit", "Model Card"]
@@ -148,9 +174,19 @@ with tab_console:
                 st.info("Add text, upload an image, or provide both to run moderation.")
             if text.strip():
                 result = score_text(text, threshold=threshold, review_band=review_band)
-                if use_llm and result.action == "review":
+                should_use_llm = llm_mode == "Every text decision" or (
+                    llm_mode == "Borderline only" and result.action == "review"
+                )
+                if should_use_llm:
                     result = ModerationResult(
-                        **{**result.__dict__, "llm_judgment": judge_borderline_text(text, {s.category: s.probability for s in result.scores})}
+                        **{
+                            **result.__dict__,
+                            "llm_judgment": judge_borderline_text(
+                                text,
+                                {s.category: s.probability for s in result.scores},
+                                provider_id=llm_provider,
+                            ),
+                        }
                     )
                 _queue_if_needed(text, result)
                 st.subheader("Text decision")

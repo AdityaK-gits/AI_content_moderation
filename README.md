@@ -38,10 +38,16 @@ For Streamlit Cloud, set the main file path to `streamlit_app.py`.
 
 ## Optional LLM Review
 
-Set `OPENAI_API_KEY` before running the app, then enable **Use LLM for borderline text** in the sidebar.
+Set an LLM API key before running the app, then choose **Borderline only** or **Every text decision** in the sidebar.
 
 ```powershell
 $env:OPENAI_API_KEY="your_api_key_here"
+```
+
+For Grok/xAI:
+
+```powershell
+$env:XAI_API_KEY="your_xai_api_key_here"
 ```
 
 The app still works without an API key; LLM review is simply skipped.
