@@ -122,13 +122,16 @@ with tab_console:
     with left:
         text = st.text_area(
             "Text content",
-            value="Vaccines contain tracking chips, doctors are hiding the proof. Click here for the full report.",
+            value="",
+            placeholder="Paste a post, comment, message, review, or caption to moderate.",
             height=150,
         )
         uploaded_image = st.file_uploader("Image content", type=["png", "jpg", "jpeg", "webp"])
         run = st.button("Moderate", type="primary")
     with right:
         if run:
+            if not text.strip() and uploaded_image is None:
+                st.info("Add text, upload an image, or provide both to run moderation.")
             if text.strip():
                 result = score_text(text, threshold=threshold, review_band=review_band)
                 if use_llm and result.action == "review":
