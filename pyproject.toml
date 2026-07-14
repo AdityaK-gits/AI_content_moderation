@@ -1,0 +1,30 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ai-content-moderation-system"
+version = "0.1.0"
+description = "AI content moderation system with multi-label classifiers, human review, and fairness auditing."
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+    "openai>=2.30.0",
+    "pandas>=2.2.0",
+    "numpy>=1.26.0",
+    "scikit-learn>=1.5.0",
+    "plotly>=5.24.0",
+    "streamlit>=1.40.0",
+    "pillow>=10.0.0",
+]
+
+[tool.setuptools]
+package-dir = {"" = "."}
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["ai_content_moderation_system*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
