@@ -1,5 +1,12 @@
 from __future__ import annotations
 
+import sys
+from pathlib import Path
+
+PROJECT_ROOT = Path(__file__).resolve().parents[1]
+if str(PROJECT_ROOT) not in sys.path:
+    sys.path.insert(0, str(PROJECT_ROOT))
+
 import pandas as pd
 import plotly.express as px
 import streamlit as st
@@ -88,7 +95,7 @@ def _show_result(result: ModerationResult) -> None:
             color="probability",
             color_continuous_scale=["#d1fae5", "#fef3c7", "#fee2e2"],
         ).update_layout(height=310, margin=dict(l=10, r=10, t=10, b=10), showlegend=False),
-        use_container_width=True,
+        width="stretch",
     )
     st.write("Rationale")
     st.write("\n".join(f"- {line}" for line in result.rationale))
@@ -134,7 +141,7 @@ with tab_console:
                 image_result = score_image(uploaded_image, threshold=threshold, review_band=review_band)
                 _queue_if_needed(uploaded_image.name, image_result)
                 st.subheader("Image decision")
-                st.image(uploaded_image, use_container_width=True)
+                st.image(uploaded_image, width="stretch")
                 _show_result(image_result)
 
 with tab_batch:
@@ -147,9 +154,9 @@ with tab_batch:
         rows = sample_rows
     if rows:
         batch = score_batch_text(rows, threshold=threshold)
-        st.dataframe(batch, use_container_width=True, hide_index=True)
+        st.dataframe(batch, width="stretch", hide_index=True)
         counts = batch["action"].value_counts().rename_axis("action").reset_index(name="count")
-        st.plotly_chart(px.bar(counts, x="action", y="count", color="action"), use_container_width=True)
+        st.plotly_chart(px.bar(counts, x="action", y="count", color="action"), width="stretch")
     else:
         st.warning("The uploaded file needs a `text` column.")
 
@@ -158,7 +165,7 @@ with tab_queue:
     if queue.empty:
         st.info("No low-confidence items are waiting for review.")
     else:
-        st.dataframe(queue, use_container_width=True, hide_index=True)
+        st.dataframe(queue, width="stretch", hide_index=True)
         selected = st.selectbox("Select item", queue["id"].tolist())
         decision = st.selectbox("Reviewer decision", ["pending", "allow", "block", "escalate"])
         note = st.text_input("Reviewer note")
@@ -171,17 +178,17 @@ with tab_queue:
 
 with tab_audit:
     detail, grouped = run_bias_audit(threshold=threshold)
-    st.dataframe(grouped, use_container_width=True, hide_index=True)
+    st.dataframe(grouped, width="stretch", hide_index=True)
     metric_cols = ["false_positive_rate", "false_negative_rate", "predicted_unsafe_rate"]
     melted = grouped.melt(id_vars="identity_group", value_vars=metric_cols, var_name="metric", value_name="rate")
-    st.plotly_chart(px.bar(melted, x="identity_group", y="rate", color="metric", barmode="group"), use_container_width=True)
+    st.plotly_chart(px.bar(melted, x="identity_group", y="rate", color="metric", barmode="group"), width="stretch")
     disparity = grouped["false_positive_rate"].max() - grouped["false_positive_rate"].min()
     if disparity >= 0.20:
         st.warning(f"False-positive disparity is {disparity:.0%}. Inspect thresholds, training coverage, and policy examples.")
     else:
         st.success(f"False-positive disparity is {disparity:.0%} on this audit slice.")
     st.write("Audit examples")
-    st.dataframe(detail, use_container_width=True, hide_index=True)
+    st.dataframe(detail, width="stretch", hide_index=True)
 
 with tab_card:
     st.markdown(
