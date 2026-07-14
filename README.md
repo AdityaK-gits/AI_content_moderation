@@ -25,8 +25,10 @@ The project demonstrates multi-label classification, confidence calibration, LLM
 ```powershell
 python -m venv .venv
 .\.venv\Scripts\pip install -r requirements.txt
-.\.venv\Scripts\streamlit run ai_content_moderation_system/app.py
+.\.venv\Scripts\streamlit run streamlit_app.py
 ```
+
+For Streamlit Cloud, set the main file path to `streamlit_app.py`.
 
 ## Run Tests
 

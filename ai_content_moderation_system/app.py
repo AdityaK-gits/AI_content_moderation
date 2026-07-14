@@ -11,14 +11,28 @@ import pandas as pd
 import plotly.express as px
 import streamlit as st
 
-from ai_content_moderation_system.categories import CATEGORY_LABELS
-from ai_content_moderation_system.batch_input import extract_text_rows, infer_text_column
-from ai_content_moderation_system.fairness import run_bias_audit
-from ai_content_moderation_system.image_model import score_image
-from ai_content_moderation_system.llm_judge import judge_borderline_text
-from ai_content_moderation_system.review_queue import make_review_item
-from ai_content_moderation_system.sample_data import BIAS_AUDIT_DATA
-from ai_content_moderation_system.text_model import ModerationResult, score_batch_text, score_text
+try:
+    from ai_content_moderation_system.batch_input import extract_text_rows, infer_text_column
+    from ai_content_moderation_system.categories import CATEGORY_LABELS
+    from ai_content_moderation_system.fairness import run_bias_audit
+    from ai_content_moderation_system.image_model import score_image
+    from ai_content_moderation_system.llm_judge import judge_borderline_text
+    from ai_content_moderation_system.review_queue import make_review_item
+    from ai_content_moderation_system.sample_data import BIAS_AUDIT_DATA
+    from ai_content_moderation_system.text_model import ModerationResult, score_batch_text, score_text
+except ModuleNotFoundError:
+    PACKAGE_DIR = Path(__file__).resolve().parent
+    if str(PACKAGE_DIR) not in sys.path:
+        sys.path.insert(0, str(PACKAGE_DIR))
+
+    from batch_input import extract_text_rows, infer_text_column
+    from categories import CATEGORY_LABELS
+    from fairness import run_bias_audit
+    from image_model import score_image
+    from llm_judge import judge_borderline_text
+    from review_queue import make_review_item
+    from sample_data import BIAS_AUDIT_DATA
+    from text_model import ModerationResult, score_batch_text, score_text
 
 
 st.set_page_config(page_title="AI Content Moderation System", page_icon="AI", layout="wide")

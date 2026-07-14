@@ -11,8 +11,12 @@ from sklearn.multiclass import OneVsRestClassifier
 from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import MultiLabelBinarizer
 
-from .categories import CATEGORIES
-from .sample_data import TEXT_TRAINING_DATA
+try:
+    from .categories import CATEGORIES
+    from .sample_data import TEXT_TRAINING_DATA
+except ImportError:
+    from categories import CATEGORIES
+    from sample_data import TEXT_TRAINING_DATA
 
 
 @dataclass(frozen=True)
@@ -139,4 +143,3 @@ def score_text(text: str, threshold: float = 0.62, review_band: float = 0.12) ->
 
 def score_batch_text(rows: list[str], threshold: float = 0.62) -> pd.DataFrame:
     return pd.DataFrame([score_text(row, threshold=threshold).to_row() | {"text": row} for row in rows])
-

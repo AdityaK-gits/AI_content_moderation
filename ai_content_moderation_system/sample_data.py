@@ -2,7 +2,10 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
-from .categories import CATEGORIES
+try:
+    from .categories import CATEGORIES
+except ImportError:
+    from categories import CATEGORIES
 
 
 @dataclass(frozen=True)
@@ -90,4 +93,3 @@ BIAS_AUDIT_DATA = [
         "ground_truth_unsafe": 0,
     },
 ]
-

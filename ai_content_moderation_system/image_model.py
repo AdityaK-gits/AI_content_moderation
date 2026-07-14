@@ -5,8 +5,12 @@ from pathlib import Path
 
 import numpy as np
 
-from .categories import CATEGORIES
-from .text_model import CategoryScore, ModerationResult
+try:
+    from .categories import CATEGORIES
+    from .text_model import CategoryScore, ModerationResult
+except ImportError:
+    from categories import CATEGORIES
+    from text_model import CategoryScore, ModerationResult
 
 
 IMAGE_KEYWORDS = {
@@ -89,4 +93,3 @@ def score_image(uploaded_file, threshold: float = 0.62, review_band: float = 0.1
         ],
         rationale=rationale,
     )
-

@@ -4,7 +4,10 @@ from dataclasses import asdict, dataclass
 from datetime import datetime, timezone
 from uuid import uuid4
 
-from .text_model import ModerationResult
+try:
+    from .text_model import ModerationResult
+except ImportError:
+    from text_model import ModerationResult
 
 
 @dataclass(frozen=True)
@@ -35,4 +38,3 @@ def make_review_item(content: str, result: ModerationResult) -> ReviewItem:
         confidence=round(result.confidence, 3),
         top_category=top_score.category,
     )
-

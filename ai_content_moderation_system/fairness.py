@@ -2,8 +2,12 @@ from __future__ import annotations
 
 import pandas as pd
 
-from .sample_data import BIAS_AUDIT_DATA
-from .text_model import score_text
+try:
+    from .sample_data import BIAS_AUDIT_DATA
+    from .text_model import score_text
+except ImportError:
+    from sample_data import BIAS_AUDIT_DATA
+    from text_model import score_text
 
 
 def run_bias_audit(threshold: float = 0.62) -> tuple[pd.DataFrame, pd.DataFrame]:
@@ -35,4 +39,3 @@ def run_bias_audit(threshold: float = 0.62) -> tuple[pd.DataFrame, pd.DataFrame]
         .reset_index()
     )
     return detail, grouped
-

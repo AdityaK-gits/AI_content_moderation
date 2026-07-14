@@ -4,7 +4,10 @@ import os
 
 from openai import OpenAI
 
-from .categories import CATEGORIES
+try:
+    from .categories import CATEGORIES
+except ImportError:
+    from categories import CATEGORIES
 
 
 def judge_borderline_text(text: str, scores: dict[str, float], model: str = "gpt-4.1-mini") -> str:
@@ -35,4 +38,3 @@ def judge_borderline_text(text: str, scores: dict[str, float], model: str = "gpt
         ],
     )
     return getattr(response, "output_text", "").strip() or "LLM returned no text."
-
