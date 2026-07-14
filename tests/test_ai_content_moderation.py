@@ -1,5 +1,8 @@
 from __future__ import annotations
 
+import pandas as pd
+
+from ai_content_moderation_system.batch_input import extract_text_rows, infer_text_column
 from ai_content_moderation_system.fairness import run_bias_audit
 from ai_content_moderation_system.review_queue import make_review_item
 from ai_content_moderation_system.text_model import score_text
@@ -32,3 +35,22 @@ def test_bias_audit_returns_group_metrics() -> None:
 
     assert not detail.empty
     assert {"identity_group", "false_positive_rate", "false_negative_rate"}.issubset(grouped.columns)
+
+
+def test_batch_input_prefers_common_content_column_names() -> None:
+    dataframe = pd.DataFrame({"id": [1, 2], "message": ["hello", "buy now"], "score": [3, 4]})
+
+    assert infer_text_column(dataframe) == "message"
+    assert extract_text_rows(dataframe, "message") == ["hello", "buy now"]
+
+
+def test_batch_input_falls_back_to_longest_text_like_column() -> None:
+    dataframe = pd.DataFrame(
+        {
+            "user_id": [101, 102],
+            "value": [1, 2],
+            "raw_payload": ["This is the full user comment.", "Another post with useful context."],
+        }
+    )
+
+    assert infer_text_column(dataframe) == "raw_payload"

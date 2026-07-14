@@ -12,6 +12,7 @@ import plotly.express as px
 import streamlit as st
 
 from ai_content_moderation_system.categories import CATEGORY_LABELS
+from ai_content_moderation_system.batch_input import extract_text_rows, infer_text_column
 from ai_content_moderation_system.fairness import run_bias_audit
 from ai_content_moderation_system.image_model import score_image
 from ai_content_moderation_system.llm_judge import judge_borderline_text
@@ -145,11 +146,20 @@ with tab_console:
                 _show_result(image_result)
 
 with tab_batch:
-    uploaded_csv = st.file_uploader("Upload CSV with a `text` column", type=["csv"], key="batch")
+    uploaded_csv = st.file_uploader("Upload any CSV and choose the content column", type=["csv"], key="batch")
     sample_rows = [item["text"] for item in BIAS_AUDIT_DATA]
     if uploaded_csv is not None:
         source = pd.read_csv(uploaded_csv)
-        rows = source["text"].dropna().astype(str).tolist() if "text" in source.columns else []
+        if source.empty or len(source.columns) == 0:
+            rows = []
+            st.warning("The uploaded CSV has no readable columns.")
+        else:
+            suggested_column = infer_text_column(source)
+            options = [str(column) for column in source.columns]
+            default_index = options.index(suggested_column) if suggested_column in options else 0
+            selected_column = st.selectbox("Column to moderate", options, index=default_index)
+            st.caption(f"Loaded {len(source):,} rows. Pick the column that contains posts, comments, messages, reviews, or captions.")
+            rows = extract_text_rows(source, selected_column)
     else:
         rows = sample_rows
     if rows:
@@ -158,7 +168,7 @@ with tab_batch:
         counts = batch["action"].value_counts().rename_axis("action").reset_index(name="count")
         st.plotly_chart(px.bar(counts, x="action", y="count", color="action"), width="stretch")
     else:
-        st.warning("The uploaded file needs a `text` column.")
+        st.warning("No non-empty text values were found in the selected column.")
 
 with tab_queue:
     queue = pd.DataFrame(st.session_state.review_queue)

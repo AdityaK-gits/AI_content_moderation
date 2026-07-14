@@ -17,7 +17,7 @@ The project demonstrates multi-label classification, confidence calibration, LLM
 - Confidence-calibrated decisions: `allow`, `review`, or `block`.
 - Optional OpenAI LLM judgment for borderline text when `OPENAI_API_KEY` is configured.
 - Human review queue for low-confidence decisions.
-- Batch screening for CSV files with a `text` column.
+- Batch screening for CSV files with any text-like content column.
 - Bias audit that reports false-positive and false-negative rates by demographic group.
 
 ## Run Locally
@@ -44,6 +44,12 @@ $env:OPENAI_API_KEY="your_api_key_here"
 
 The app still works without an API key; LLM review is simply skipped.
 
+## Batch CSV Uploads
+
+The CSV file can have any file name and any column names. After upload, the app shows a **Column to moderate** dropdown. Pick the column that contains the user-generated content, such as comments, posts, messages, reviews, captions, or descriptions.
+
+The app will auto-select common names like `text`, `content`, `comment`, `message`, `post`, `body`, `review`, or the longest text-like column it can find.
+
 ## Project Structure
 
 ```text
@@ -62,4 +68,3 @@ tests/
 ## Ethics Note
 
 This is a demonstration system. A production moderation system should use larger, consented datasets, policy-specific evaluation, privacy-preserving identity labels, reviewer quality controls, and continuous monitoring for disparate error rates.
-
